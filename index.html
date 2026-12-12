@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KS Admin" />
+  <meta name="theme-color" content="#140929" />
+  <title>KS DubStudio Pro — Owner Admin</title>
+  <style>
+    :root {
+      --bg1: #120726;
+      --bg2: #1e0e3d;
+      --card: rgba(24, 14, 52, 0.88);
+      --card-solid: #160c31;
+      --border: rgba(251, 191, 36, 0.25);
+      --border-soft: rgba(129, 140, 248, 0.24);
+      --gold: #fbbf24;
+      --gold-light: #fde68a;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --fuchsia: #e879f9;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: "Khmer OS Siemreap", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #2e1065 0%, var(--bg1) 55%, #090415 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    body { padding-bottom: 84px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 14px; }
+
+    /* Top Header */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(18, 9, 40, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px; padding: 12px 14px; margin-bottom: 14px;
+      backdrop-filter: blur(12px);
+      position: sticky; top: 8px; z-index: 40;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      color: #0f172a; font-weight: 900; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 16px rgba(251, 191, 36, 0.4);
+    }
+    .brand h1 { margin: 0; font-size: 15px; color: var(--gold-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .top-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px; padding: 14px; margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+    }
+    .card-gold { border-color: rgba(251, 191, 36, 0.35); }
+    .card-title {
+      font-size: 13px; font-weight: 700; color: var(--gold-light);
+      margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .col { display: flex; flex-direction: column; gap: 8px; }
+    input, select, textarea {
+      background: #0a0518; border: 1px solid #334155; color: #fff;
+      border-radius: 11px; padding: 10px 12px; font-size: 13px; outline: none;
+      width: 100%; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.16); }
+    label { font-size: 11px; color: #cbd5e1; display: block; margin-bottom: 4px; font-weight: 600; }
+
+    button {
+      border: 0; border-radius: 11px; padding: 9px 13px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: transform 0.1s, filter 0.15s; font-family: inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      white-space: nowrap;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-gold { background: linear-gradient(90deg, #fbbf24, #f97316); color: #0f172a; }
+    .btn-cyan { background: linear-gradient(90deg, #06b6d4, #2563eb); color: #fff; }
+    .btn-red { background: linear-gradient(90deg, #e11d48, #dc2626); color: #fff; }
+    .btn-green { background: linear-gradient(90deg, #10b981, #059669); color: #022c22; }
+    .btn-dark { background: #1e163b; color: #e2e8f0; border: 1px solid #3b2d6d; }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 9px; }
+
+    /* Login Card */
+    .login-box { max-width: 460px; margin: 28px auto; }
+    .warn-banner {
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a; border-radius: 12px; padding: 10px 12px; font-size: 12px;
+      margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
+    /* KPI Grid */
+    .kpis {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
+    }
+    .kpi {
+      background: rgba(15, 8, 36, 0.92);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px; padding: 12px;
+    }
+    .kpi .lbl { font-size: 11px; color: var(--muted); }
+    .kpi .val { font-size: 22px; font-weight: 800; font-family: ui-monospace, monospace; margin-top: 4px; }
+    .kpi .sub2 { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    /* Desktop Tabs */
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      background: rgba(12, 6, 30, 0.9);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px; padding: 6px; margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: transparent; color: #cbd5e1; padding: 10px 8px; border-radius: 10px;
+      font-size: 12px; font-weight: 700;
+    }
+    .tab-btn.active {
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.22), rgba(249, 115, 22, 0.22));
+      color: var(--gold-light);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      display: none;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: rgba(14, 7, 32, 0.96);
+      border-top: 1px solid rgba(251, 191, 36, 0.28);
+      backdrop-filter: blur(14px);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, 1fr); gap: 4px;
+    }
+    .m-btn {
+      background: transparent; color: #94a3b8; flex-direction: column; gap: 2px;
+      padding: 6px 4px; font-size: 10px; border-radius: 10px;
+    }
+    .m-btn .ico { font-size: 17px; line-height: 1; }
+    .m-btn.active { color: var(--gold-light); background: rgba(251, 191, 36, 0.14); }
+
+    /* Badges & Chips */
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700;
+    }
+    .b-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .b-bad { background: rgba(244, 63, 94, 0.2); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.4); }
+    .b-warn { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .b-info { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+
+    /* Device / License Cards (looks amazing on BOTH mobile & desktop!) */
+    .item-list { display: flex; flex-direction: column; gap: 10px; }
+    .item-card {
+      background: rgba(12, 7, 30, 0.88);
+      border: 1px solid rgba(129, 140, 248, 0.24);
+      border-radius: 14px; padding: 12px;
+    }
+    .item-card.blocked { border-color: rgba(244, 63, 94, 0.55); background: rgba(45, 10, 28, 0.55); }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px;
+    }
+    .stat-pill {
+      background: rgba(30, 18, 66, 0.85); border: 1px solid rgba(99, 102, 241, 0.22);
+      border-radius: 10px; padding: 6px 4px; text-align: center;
+    }
+    .stat-pill .n { font-size: 14px; font-weight: 800; font-family: ui-monospace, monospace; color: #fff; }
+    .stat-pill .k { font-size: 9px; color: var(--muted); margin-top: 1px; }
+
+    /* Event feed */
+    .ev-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(12, 7, 30, 0.85); border: 1px solid rgba(99, 102, 241, 0.18);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: 78px; z-index: 99;
+      background: #0f172a; color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.5);
+      padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      max-width: 92vw; text-align: center; display: none;
+    }
+    .hidden { display: none !important; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 2fr 1.2fr 2fr auto; gap: 8px; align-items: end; }
+
+    @media (max-width: 780px) {
+      .wrap { padding: 10px; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .tabs { display: none; }
+      .mobile-nav { display: grid; }
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .topbar .sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Sticky Header -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">👑</div>
+        <div style="min-width:0;">
+          <h1>KS DubStudio Pro · Admin</h1>
+          <div class="sub">គ្រប់គ្រងម៉ាស៊ីន, License Key, ស្ថិតិ &amp; សកម្មភាពផ្ទាល់</div>
+        </div>
+      </div>
+      <div class="top-actions hidden" id="topActions">
+        <button class="btn-cyan btn-sm" onclick="loadDashboard(true)">🔄 Refresh</button>
+        <button class="btn-dark btn-sm" onclick="logout()">🚪 ចេញ</button>
+      </div>
+    </div>
+
+    <!-- Login Gate -->
+    <div id="loginArea" class="login-box">
+      <div class="card card-gold">
+        <div class="card-title" style="font-size:15px;">🔐 ចូលផ្ទាំងគ្រប់គ្រងម្ចាស់ដើម (Owner Login)</div>
+        <div class="col">
+          <div>
+            <label>ពាក្យសម្ងាត់ Admin Password</label>
+            <input id="adminPass" type="password" placeholder="វាយពាក្យសម្ងាត់ Admin..." onkeydown="if(event.key==='Enter') loginNow()" />
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:400;margin:2px 0;">
+            <input id="rememberPass" type="checkbox" style="width:16px;height:16px;" checked />
+            ចងចាំការចូលលើទូរស័ព្ទ/Browser នេះ (ងាយបើកលើកក្រោយ)
+          </label>
+          <button class="btn-gold" style="padding:12px;font-size:13px;" onclick="loginNow()" id="loginBtn">👑 ចូលគ្រប់គ្រង</button>
+
+          <details style="margin-top:6px;">
+            <summary style="font-size:11px;color:#94a3b8;cursor:pointer;">⚙️ កំណត់ Supabase URL / Anon Key (បានបំពេញស្រាប់)</summary>
+            <div class="col" style="margin-top:8px;">
+              <div>
+                <label>Supabase Project URL</label>
+                <input id="sbUrl" placeholder="https://xxxx.supabase.co" />
+              </div>
+              <div>
+                <label>Supabase Anon Public Key</label>
+                <input id="sbKey" type="password" placeholder="eyJ..." />
+              </div>
+            </div>
+          </details>
+          <div id="loginMsg" style="font-size:12px;color:#fda4af;min-height:16px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Authenticated Dashboard -->
+    <div id="dashArea" class="hidden">
+      <!-- Security Reminder if still using default password -->
+      <div id="defaultPassWarn" class="warn-banner hidden">
+        <span>⚠️ អ្នកកំពុងប្រើពាក្យសម្ងាត់ដើម <b>MKS-ADMIN-2026</b> — សូមចូល Tab <b>⚙️ Setup</b> ដើម្បីប្តូរពាក្យសម្ងាត់ថ្មី!</span>
+        <button class="btn-gold btn-sm" onclick="switchTab('setup')">ប្តូរឥឡូវ →</button>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpis">
+        <div class="kpi">
+          <div class="lbl">💻 កុំព្យូទ័រ Install</div>
+          <div class="val" style="color:var(--cyan)" id="kPcs">0</div>
+          <div class="sub2" id="kBlocked">បិទសិទ្ធិ: 0</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">🟢 សកម្ម ២៤ ម៉ោង</div>
+          <div class="val" style="color:var(--emerald)" id="kOnline">0</div>
+          <div class="sub2" id="kKeys">Keys សកម្ម: 0</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">🎬 Import / បកប្រែ &amp; TTS</div>
+          <div class="val" style="color:var(--fuchsia)" id="kWork">0 / 0</div>
+          <div class="sub2" id="kTrans">Transcribe: 0</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">📦 Export &amp; កាត់តសរុប</div>
+          <div class="val" style="color:var(--gold)" id="kExport">0</div>
+          <div class="sub2" id="kLastSync">ទើប Sync</div>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="devices" onclick="switchTab('devices')">💻 ម៉ាស៊ីន &amp; ស្ថិតិ</button>
+        <button class="tab-btn" data-tab="licenses" onclick="switchTab('licenses')">🔑 License Keys</button>
+        <button class="tab-btn" data-tab="events" onclick="switchTab('events')">📊 សកម្មភាពថ្មីៗ</button>
+        <button class="tab-btn" data-tab="setup" onclick="switchTab('setup')">⚙️ Setup &amp; សុវត្ថិភាព</button>
+      </div>
+
+      <!-- TAB 1: DEVICES & STATS -->
+      <div id="tab-devices">
+        <div class="card">
+          <div class="card-title">
+            <span>💻 បញ្ជីកុំព្យូទ័រទាំងអស់ (<span id="devCount">0</span>)</span>
+            <input id="devSearch" oninput="renderDevices()" placeholder="🔍 ស្វែងរកឈ្មោះ PC / ID / Key..." style="max-width:240px;padding:7px 10px;font-size:12px;" />
+          </div>
+          <div id="devList" class="item-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: LICENSE KEYS -->
+      <div id="tab-licenses" class="hidden">
+        <div class="card card-gold">
+          <div class="card-title">🔑 បង្កើត License Key ថ្មី (ចាក់សោ 1 Key = 1 PC)</div>
+          <div class="grid-3">
+            <div>
+              <label>ឈ្មោះអតិថិជន</label>
+              <input id="custName" placeholder="ឧ. Sokha Media" />
+            </div>
+            <div>
+              <label>កញ្ចប់សុពលភាព</label>
+              <select id="planDays">
+                <option value="7">7 ថ្ងៃ (សាកល្បង Trial)</option>
+                <option value="30" selected>30 ថ្ងៃ (1 ខែ)</option>
+                <option value="90">90 ថ្ងៃ (3 ខែ)</option>
+                <option value="365">365 ថ្ងៃ (1 ឆ្នាំ)</option>
+                <option value="0">អចិន្ត្រៃយ៍ (Lifetime)</option>
+              </select>
+            </div>
+            <div>
+              <label>កំណត់ចំណាំ (Telegram / លេខទូរស័ព្ទ)</label>
+              <input id="licNote" placeholder="ឧ. @sokha168 · បង់រួច" />
+            </div>
+            <button class="btn-gold" style="height:40px;" onclick="createLicense()">+ បង្កើត Key</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📋 បញ្ជី License Keys (<span id="licCount">0</span>)</span>
+            <input id="licSearch" oninput="renderLicenses()" placeholder="🔍 ស្វែងរក Key / ឈ្មោះអតិថិជន..." style="max-width:240px;padding:7px 10px;font-size:12px;" />
+          </div>
+          <div id="licList" class="item-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: LIVE EVENTS -->
+      <div id="tab-events" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>📊 សកម្មភាពថ្មីៗតាមម៉ោងជាក់ស្តែង (60 ចុងក្រោយ)</span>
+            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:11px;color:#7dd3fc;">
+              <input id="autoRefresh" type="checkbox" style="width:15px;height:15px;" onchange="toggleAutoRefresh()" />
+              Auto Refresh (15s)
+            </label>
+          </div>
+          <div id="evList" class="item-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SETUP & SECURITY -->
+      <div id="tab-setup" class="hidden">
+        <div class="grid-2">
+          <div class="card card-gold">
+            <div class="card-title">🛡️ ប្តូរពាក្យសម្ងាត់ Admin ថ្មី (Server-Side)</div>
+            <div class="col">
+              <div>
+                <label>ពាក្យសម្ងាត់ Admin ថ្មី (យ៉ាងតិច ៤ តួអក្សរ)</label>
+                <input id="newAdminPass" type="password" placeholder="ឧ. MKS@2026#Secret" />
+              </div>
+              <div>
+                <label>បញ្ជាក់ពាក្យសម្ងាត់ថ្មីម្តងទៀត</label>
+                <input id="confirmAdminPass" type="password" placeholder="វាយម្តងទៀត..." />
+              </div>
+              <button class="btn-gold" onclick="saveAdminPassword()">💾 រក្សាទុកពាក្យសម្ងាត់ថ្មី</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📞 ព័ត៌មានទំនាក់ទំនងម្ចាស់ App (លោតលើផ្ទាំង Lock)</div>
+            <div class="col">
+              <div>
+                <label>Telegram / លេខទូរស័ព្ទទំនាក់ទំនង</label>
+                <input id="ownerContactInput" placeholder="Telegram: https://t.me/kimsung168 (@kimsung168)" />
+              </div>
+              <button class="btn-cyan" onclick="saveOwnerContact()">💾 Update ព័ត៌មានទំនាក់ទំនង</button>
+              <div style="font-size:11px;color:var(--muted);line-height:1.5;">
+                ព័ត៌មាននេះនឹងបង្ហាញលើផ្ទាំងចាក់សោ License របស់អតិថិជនគ្រប់ម៉ាស៊ីនភ្លាមៗដោយមិនបាច់ Update កម្មវិធីថ្មីឡើយ!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">☁️ ការភ្ជាប់ Supabase Cloud &amp; ព័ត៌មាន</div>
+          <div class="grid-2">
+            <div>
+              <label>Supabase Project URL</label>
+              <input id="sbUrl2" />
+            </div>
+            <div>
+              <label>Supabase Anon Public Key</label>
+              <input id="sbKey2" type="password" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px;justify-content:space-between;">
+            <button class="btn-dark" onclick="saveServerSettings()">💾 រក្សាទុកការភ្ជាប់</button>
+            <button class="btn-red" onclick="logout()">🚪 ចាក់សោ / ចេញពីគណនី Admin</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <div class="mobile-nav hidden" id="mobileNav">
+    <button class="m-btn active" data-tab="devices" onclick="switchTab('devices')"><span class="ico">💻</span>ម៉ាស៊ីន</button>
+    <button class="m-btn" data-tab="licenses" onclick="switchTab('licenses')"><span class="ico">🔑</span>Keys</button>
+    <button class="m-btn" data-tab="events" onclick="switchTab('events')"><span class="ico">📊</span>សកម្មភាព</button>
+    <button class="m-btn" data-tab="setup" onclick="switchTab('setup')"><span class="ico">⚙️</span>Setup</button>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    const DEFAULT_SB_URL = 'https://cvunizjenmxxetzskfao.supabase.co';
+    const DEFAULT_SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN2dW5pemplbm14eGV0enNrZmFvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwOTY0NjQsImV4cCI6MjExMjY3MjQ2NH0.6IYNmt49H67Oa5bJvta6aziXdbVp97SwEs2dWWKDQM4';
+
+    let state = { devices: [], licenses: [], events: [], owner_contact: '' };
+    let activeTab = 'devices';
+    let currentPass = '';
+    let refreshTimer = null;
+
+    function init() {
+      const savedUrl = localStorage.getItem('ks_adm_url') || DEFAULT_SB_URL;
+      const savedKey = localStorage.getItem('ks_adm_key') || DEFAULT_SB_KEY;
+      el('sbUrl').value = savedUrl;
+      el('sbKey').value = savedKey;
+      el('sbUrl2').value = savedUrl;
+      el('sbKey2').value = savedKey;
+
+      const savedPass = localStorage.getItem('ks_adm_pass') || sessionStorage.getItem('ks_adm_pass') || '';
+      if (savedPass) {
+        el('adminPass').value = savedPass;
+        currentPass = savedPass;
+        loginNow(true);
+      }
+    }
+
+    function showToast(msg) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      return d.toLocaleString('km-KH', { hour12: false, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    async function rpc(name, payload) {
+      const url = (el('sbUrl').value || DEFAULT_SB_URL).trim().replace(/\/+$/, '');
+      const key = (el('sbKey').value || DEFAULT_SB_KEY).trim();
+      const res = await fetch(`${url}/rest/v1/rpc/${name}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${key}` },
+        body: JSON.stringify(payload)
+      });
+      const txt = await res.text();
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${txt.slice(0, 180)}`);
+      return txt ? JSON.parse(txt) : null;
+    }
+
+    async function loginNow(silent = false) {
+      const pass = el('adminPass').value.trim();
+      const url = el('sbUrl').value.trim() || DEFAULT_SB_URL;
+      const key = el('sbKey').value.trim() || DEFAULT_SB_KEY;
+      if (!pass) {
+        el('loginMsg').textContent = 'សូមបញ្ចូលពាក្យសម្ងាត់ Admin!';
+        return;
+      }
+      el('loginBtn').disabled = true;
+      el('loginMsg').textContent = 'កំពុងផ្ទៀងផ្ទាត់...';
+      try {
+        localStorage.setItem('ks_adm_url', url);
+        localStorage.setItem('ks_adm_key', key);
+        el('sbUrl2').value = url;
+        el('sbKey2').value = key;
+        currentPass = pass;
+
+        const data = await rpc('ks_admin_dashboard', { p_admin_pass: pass });
+        if (!data || !data.success) {
+          el('loginMsg').textContent = '❌ ' + (data?.error || 'ពាក្យសម្ងាត់មិនត្រឹមត្រូវ!');
+          if (silent) {
+            localStorage.removeItem('ks_adm_pass');
+            sessionStorage.removeItem('ks_adm_pass');
+          }
+          return;
+        }
+        if (el('rememberPass').checked) {
+          localStorage.setItem('ks_adm_pass', pass);
+        } else {
+          localStorage.removeItem('ks_adm_pass');
+          sessionStorage.setItem('ks_adm_pass', pass);
+        }
+        el('loginArea').classList.add('hidden');
+        el('dashArea').classList.remove('hidden');
+        el('topActions').classList.remove('hidden');
+        el('mobileNav').classList.remove('hidden');
+        el('defaultPassWarn').classList.toggle('hidden', pass !== 'MKS-ADMIN-2026');
+        applyData(data);
+        if (!silent) showToast('✅ ចូលគ្រប់គ្រងជោគជ័យ!');
+      } catch (e) {
+        el('loginMsg').textContent = '❌ ភ្ជាប់មិនបាន៖ ' + e.message;
+      } finally {
+        el('loginBtn').disabled = false;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('ks_adm_pass');
+      sessionStorage.removeItem('ks_adm_pass');
+      currentPass = '';
+      clearInterval(refreshTimer);
+      el('autoRefresh').checked = false;
+      el('adminPass').value = '';
+      el('loginMsg').textContent = '';
+      el('dashArea').classList.add('hidden');
+      el('topActions').classList.add('hidden');
+      el('mobileNav').classList.add('hidden');
+      el('loginArea').classList.remove('hidden');
+      showToast('🔒 បានចាក់សោផ្ទាំង Admin ហើយ');
+    }
+
+    async function loadDashboard(notify = false) {
+      if (!currentPass) return;
+      try {
+        const data = await rpc('ks_admin_dashboard', { p_admin_pass: currentPass });
+        if (data && data.success) {
+          applyData(data);
+          if (notify) showToast('🔄 បានធ្វើបច្ចុប្បន្នភាពទិន្នន័យ!');
+        } else {
+          showToast('❌ ' + (data?.error || 'មិនអាចទាញទិន្នន័យបាន'));
+        }
+      } catch (e) {
+        showToast('❌ ' + e.message);
+      }
+    }
+
+    function applyData(data) {
+      state = {
+        devices: data.devices || [],
+        licenses: data.licenses || [],
+        events: data.events || [],
+        owner_contact: data.owner_contact || ''
+      };
+      el('ownerContactInput').value = state.owner_contact;
+
+      const devs = state.devices;
+      const lics = state.licenses;
+      const online = devs.filter(d => Date.now() - new Date(d.last_seen_at).getTime() < 86400000).length;
+      const blocked = devs.filter(d => d.is_blocked).length;
+      const activeKeys = lics.filter(l => l.status === 'active').length;
+      const imp = devs.reduce((a, d) => a + (d.videos_imported || 0), 0);
+      const trans = devs.reduce((a, d) => a + (d.videos_transcribed || 0), 0);
+      const dub = devs.reduce((a, d) => a + (d.srts_translated || 0) + (d.tts_generated || 0), 0);
+      const exp = devs.reduce((a, d) => a + (d.videos_exported || 0) + (d.studio_exported || 0) + (d.splits_exported || 0), 0);
+
+      el('kPcs').textContent = devs.length;
+      el('kBlocked').textContent = `បិទសិទ្ធិ: ${blocked}`;
+      el('kOnline').textContent = online;
+      el('kKeys').textContent = `Keys សកម្ម: ${activeKeys}/${lics.length}`;
+      el('kWork').textContent = `${imp} / ${dub}`;
+      el('kTrans').textContent = `Transcribe: ${trans}`;
+      el('kExport').textContent = exp;
+      el('kLastSync').textContent = `Sync: ${new Date().toLocaleTimeString('km-KH', { hour12: false })}`;
+
+      renderDevices();
+      renderLicenses();
+      renderEvents();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['devices', 'licenses', 'events', 'setup'].forEach(t => {
+        el('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+    }
+
+    function renderDevices() {
+      const q = (el('devSearch').value || '').trim().toLowerCase();
+      const list = state.devices.filter(d => {
+        if (!q) return true;
+        return `${d.pc_name} ${d.device_id} ${d.license_key || ''}`.toLowerCase().includes(q);
+      });
+      el('devCount').textContent = list.length;
+
+      if (!list.length) {
+        el('devList').innerHTML = '<div style="text-align:center;color:var(--muted);padding:26px;font-size:13px;">មិនទាន់មានកុំព្យូទ័រ Install ឬមិនត្រូវនឹងការស្វែងរកទេ។</div>';
+        return;
+      }
+
+      el('devList').innerHTML = list.map(d => {
+        const isOnline = Date.now() - new Date(d.last_seen_at).getTime() < 900000; // 15 min
+        return `
+          <div class="item-card ${d.is_blocked ? 'blocked' : ''}">
+            <div class="item-head">
+              <div>
+                <div class="row" style="gap:6px;">
+                  <b style="font-size:14px;">${esc(d.pc_name || 'Windows PC')}</b>
+                  <span class="badge b-info">v${esc(d.app_version || '1.0.2')}</span>
+                  ${d.is_blocked
+                    ? '<span class="badge b-bad">🔒 បានបិទម៉ាស៊ីន</span>'
+                    : isOnline
+                      ? '<span class="badge b-ok">🟢 Online</span>'
+                      : '<span class="badge b-warn">⚪ Offline</span>'}
+                </div>
+                <div class="mono" style="font-size:11px;color:var(--muted);margin-top:3px;">
+                  ID: ${esc(d.device_id)} · Key: <span style="color:var(--gold-light)">${esc(d.license_key || 'មិនទាន់ដាក់ Key')}</span>
+                </div>
+                <div style="font-size:10px;color:var(--muted);margin-top:2px;">
+                  ប្រើចុងក្រោយ: ${fmtTime(d.last_seen_at)} · បើក App: ${d.app_opens || 1} ដង
+                  ${d.is_blocked && d.block_reason ? ` · <span style="color:#fda4af">មូលហេតុ: ${esc(d.block_reason)}</span>` : ''}
+                </div>
+              </div>
+              <div class="row">
+                <button class="btn-sm ${d.is_blocked ? 'btn-green' : 'btn-red'}" onclick="toggleBlock('${esc(d.device_id)}', ${!d.is_blocked}, '${esc(d.pc_name || d.device_id)}')">
+                  ${d.is_blocked ? '🔓 បើកម៉ាស៊ីន' : '🔒 បិទម៉ាស៊ីន'}
+                </button>
+              </div>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-pill"><div class="n">${d.videos_imported || 0}</div><div class="k">Import</div></div>
+              <div class="stat-pill"><div class="n">${d.videos_transcribed || 0}</div><div class="k">Transcribe</div></div>
+              <div class="stat-pill"><div class="n">${d.srts_translated || 0}</div><div class="k">បកប្រែ</div></div>
+              <div class="stat-pill"><div class="n">${d.tts_generated || 0}</div><div class="k">TTS</div></div>
+              <div class="stat-pill"><div class="n" style="color:var(--gold)">${d.videos_exported || 0}</div><div class="k">Export ដាប់</div></div>
+              <div class="stat-pill"><div class="n" style="color:var(--cyan)">${d.studio_exported || 0}</div><div class="k">កាត់ត</div></div>
+              <div class="stat-pill"><div class="n" style="color:var(--emerald)">${d.splits_exported || 0}</div><div class="k">កាត់តភាគ</div></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLicenses() {
+      const q = (el('licSearch').value || '').trim().toLowerCase();
+      const list = state.licenses.filter(l => {
+        if (!q) return true;
+        return `${l.license_key} ${l.customer_name || ''} ${l.note || ''} ${l.bound_device_id || ''}`.toLowerCase().includes(q);
+      });
+      el('licCount').textContent = list.length;
+
+      if (!list.length) {
+        el('licList').innerHTML = '<div style="text-align:center;color:var(--muted);padding:26px;font-size:13px;">មិនទាន់មាន License Key ទេ — ចុច «+ បង្កើត Key» ខាងលើ!</div>';
+        return;
+      }
+
+      el('licList').innerHTML = list.map(l => {
+        const isExpired = l.expires_at && new Date(l.expires_at).getTime() < Date.now();
+        const isRevoked = l.status === 'revoked';
+        return `
+          <div class="item-card ${isRevoked ? 'blocked' : ''}">
+            <div class="item-head">
+              <div>
+                <div class="row" style="gap:6px;">
+                  <span class="mono" style="font-size:14px;font-weight:800;color:var(--gold-light);letter-spacing:0.5px;">${esc(l.license_key)}</span>
+                  ${isRevoked
+                    ? '<span class="badge b-bad">Revoked</span>'
+                    : isExpired
+                      ? '<span class="badge b-warn">ផុតកំណត់</span>'
+                      : '<span class="badge b-ok">សកម្ម</span>'}
+                  ${l.plan_days ? `<span class="badge b-info">${l.plan_days} ថ្ងៃ</span>` : '<span class="badge b-warn">♾️ Lifetime</span>'}
+                </div>
+                <div style="font-size:12px;margin-top:4px;">
+                  👤 <b>${esc(l.customer_name || 'គ្មានឈ្មោះ')}</b>
+                  ${l.note ? `<span style="color:var(--muted);"> · ${esc(l.note)}</span>` : ''}
+                </div>
+                <div class="mono" style="font-size:10px;color:var(--muted);margin-top:3px;">
+                  💻 ម៉ាស៊ីនភ្ជាប់: <span style="color:#cbd5e1">${esc(l.bound_device_id || 'មិនទាន់ប្រើ')}</span> ·
+                  ⏳ ផុតកំណត់: <span style="color:#cbd5e1">${l.expires_at ? fmtTime(l.expires_at) : (l.plan_days ? `រាប់ ${l.plan_days}d ពេល Activate` : 'អចិន្ត្រៃយ៍')}</span>
+                </div>
+              </div>
+              <div class="row" style="gap:6px;">
+                <button class="btn-dark btn-sm" onclick="copyText('${esc(l.license_key)}')">📋 Copy</button>
+                <button class="btn-green btn-sm" onclick="licAct('${esc(l.license_key)}','extend')">+30 ថ្ងៃ</button>
+                <button class="btn-dark btn-sm" onclick="licAct('${esc(l.license_key)}','unbind')">🔄 Reset PC</button>
+                <button class="btn-sm ${isRevoked ? 'btn-cyan' : 'btn-red'}" onclick="licAct('${esc(l.license_key)}','${isRevoked ? 'restore' : 'revoke'}')">
+                  ${isRevoked ? '🔓 បើកវិញ' : '🚫 បិទ Key'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const EV_META = {
+      video_import:    { ico: '📥', label: 'Import វីដេអូ', cls: 'b-info' },
+      transcribe_done: { ico: '🎙️', label: 'Transcribe SRT', cls: 'b-info' },
+      translate_done:  { ico: '🌐', label: 'បកប្រែ SRT', cls: 'b-warn' },
+      tts_done:        { ico: '🔊', label: 'បង្កើតសំឡេង TTS', cls: 'b-warn' },
+      video_export:    { ico: '🎬', label: 'Export វីដេអូបកប្រែ', cls: 'b-ok' },
+      studio_export:   { ico: '✂️', label: 'Export កាត់ត Studio', cls: 'b-ok' },
+      split_export:    { ico: '📂', label: 'កាត់តភាគ Auto', cls: 'b-ok' },
+      license_activated: { ico: '🔑', label: 'Activate License Key', cls: 'b-warn' },
+    };
+
+    function renderEvents() {
+      const list = state.events || [];
+      if (!list.length) {
+        el('evList').innerHTML = '<div style="text-align:center;color:var(--muted);padding:26px;font-size:13px;">មិនទាន់មានកំណត់ត្រាសកម្មភាពទេ — ពេលមានម៉ាស៊ីនប្រើ App វានឹងលោតនៅទីនេះភ្លាម!</div>';
+        return;
+      }
+      el('evList').innerHTML = list.map(ev => {
+        const m = EV_META[ev.event_type] || { ico: '⚡', label: ev.event_type, cls: 'b-info' };
+        return `
+          <div class="ev-row">
+            <div style="min-width:0;">
+              <div class="row" style="gap:6px;">
+                <span class="badge ${m.cls}">${m.ico} ${esc(m.label)}</span>
+                <b style="font-size:12px;">${esc(ev.pc_name || ev.device_id)}</b>
+              </div>
+              ${ev.detail ? `<div style="font-size:11px;color:#cbd5e1;margin-top:4px;word-break:break-word;">${esc(ev.detail)}</div>` : ''}
+            </div>
+            <div style="font-size:10px;color:var(--muted);white-space:nowrap;">${fmtTime(ev.created_at)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function copyText(txt) {
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('📋 បាន Copy Key: ' + txt);
+      } catch {
+        prompt('Copy Key នេះ:', txt);
+      }
+    }
+
+    async function createLicense() {
+      const name = el('custName').value.trim();
+      const days = Number(el('planDays').value);
+      const note = el('licNote').value.trim();
+      try {
+        const res = await rpc('ks_admin_create_license', {
+          p_admin_pass: currentPass,
+          p_customer_name: name || 'Customer',
+          p_plan_days: days,
+          p_note: note
+        });
+        if (res && res.success) {
+          const key = res.license.license_key;
+          navigator.clipboard.writeText(key).catch(() => {});
+          showToast('✅ បង្កើត & Copy Key: ' + key);
+          el('custName').value = '';
+          el('licNote').value = '';
+          loadDashboard();
+        } else {
+          showToast('❌ ' + (res?.error || 'បង្កើត Key បរាជ័យ'));
+        }
+      } catch (e) {
+        showToast('❌ ' + e.message);
+      }
+    }
+
+    async function toggleBlock(deviceId, blocked, pcLabel) {
+      let reason = '';
+      if (blocked) {
+        const input = prompt(`បិទម៉ាស៊ីន «${pcLabel}»?\nវាយមូលហេតុដែលលោតឲ្យអតិថិជនឃើញ៖`, 'ម៉ាស៊ីននេះត្រូវបានបិទសិទ្ធិដោយម្ចាស់កម្មវិធី (សូមទាក់ទងបន្តសុពលភាព)');
+        if (input === null) return;
+        reason = input.trim();
+      } else {
+        if (!confirm(`ដោះសោបើកម៉ាស៊ីន «${pcLabel}» ឲ្យប្រើវិញមែនទេ?`)) return;
+      }
+      try {
+        const res = await rpc('ks_admin_toggle_block', {
+          p_admin_pass: currentPass,
+          p_device_id: deviceId,
+          p_blocked: blocked,
+          p_reason: reason
+        });
+        if (res && res.success) {
+          showToast(blocked ? '🔒 បានបិទម៉ាស៊ីនជោគជ័យ!' : '🔓 បានបើកម៉ាស៊ីនឲ្យប្រើវិញ!');
+          loadDashboard();
+        }
+      } catch (e) {
+        showToast('❌ ' + e.message);
+      }
+    }
+
+    async function licAct(key, action) {
+      if (action === 'unbind' && !confirm(`Reset ម៉ាស៊ីនចាស់ចេញពី Key ${key} ដើម្បីឲ្យប្រើលើ PC ថ្មីមែនទេ?`)) return;
+      if (action === 'revoke' && !confirm(`ដកហូតបិទ Key ${key} មែនទេ?`)) return;
+      try {
+        const res = await rpc('ks_admin_update_license', {
+          p_admin_pass: currentPass,
+          p_license_key: key,
+          p_action: action,
+          p_extra_days: 30
+        });
+        if (res && res.success) {
+          const msgs = { extend: '✅ បានបន្ត +30 ថ្ងៃ!', unbind: '🔄 បាន Reset PC ចេញពី Key!', revoke: '🚫 បានបិទ Key ហើយ!', restore: '🔓 បានបើក Key វិញ!' };
+          showToast(msgs[action] || '✅ រួចរាល់!');
+          loadDashboard();
+        }
+      } catch (e) {
+        showToast('❌ ' + e.message);
+      }
+    }
+
+    async function saveAdminPassword() {
+      const p1 = el('newAdminPass').value.trim();
+      const p2 = el('confirmAdminPass').value.trim();
+      if (p1.length < 4) { showToast('⚠️ ពាក្យសម្ងាត់ថ្មីត្រូវមានយ៉ាងតិច ៤ តួអក្សរ!'); return; }
+      if (p1 !== p2) { showToast('⚠️ ពាក្យសម្ងាត់ទាំង ២ មិនដូចគ្នាទេ!'); return; }
+      try {
+        const res = await rpc('ks_admin_change_config', {
+          p_admin_pass: currentPass,
+          p_new_password: p1,
+          p_owner_contact: ''
+        });
+        if (res && res.success) {
+          currentPass = p1;
+          if (localStorage.getItem('ks_adm_pass')) localStorage.setItem('ks_adm_pass', p1);
+          else sessionStorage.setItem('ks_adm_pass', p1);
+          el('newAdminPass').value = '';
+          el('confirmAdminPass').value = '';
+          el('defaultPassWarn').classList.add('hidden');
+          showToast('✅ ប្តូរពាក្យសម្ងាត់ Admin ជោគជ័យ 100%!');
+        } else {
+          showToast('❌ ' + (res?.error || 'បរាជ័យ'));
+        }
+      } catch (e) {
+        showToast('❌ ' + e.message);
+      }
+    }
+
+    async function saveOwnerContact() {
+      const contact = el('ownerContactInput').value.trim();
+      if (!contact) { showToast('⚠️ សូមវាយព័ត៌មានទំនាក់ទំនង!'); return; }
+      try {
+        const res = await rpc('ks_admin_change_config', {
+          p_admin_pass: currentPass,
+          p_new_password: '',
+          p_owner_contact: contact
+        });
+        if (res && res.success) {
+          showToast('✅ បាន Update Telegram/ទំនាក់ទំនងម្ចាស់ App!');
+          loadDashboard();
+        }
+      } catch (e) {
+        showToast('❌ ' + e.message);
+      }
+    }
+
+    function saveServerSettings() {
+      const url = el('sbUrl2').value.trim();
+      const key = el('sbKey2').value.trim();
+      if (!url || !key) { showToast('⚠️ សូមបញ្ចូល URL និង Key!'); return; }
+      localStorage.setItem('ks_adm_url', url);
+      localStorage.setItem('ks_adm_key', key);
+      el('sbUrl').value = url;
+      el('sbKey').value = key;
+      showToast('✅ បានរក្សាទុកការភ្ជាប់ Supabase!');
+      loadDashboard();
+    }
+
+    function toggleAutoRefresh() {
+      clearInterval(refreshTimer);
+      if (el('autoRefresh').checked) {
+        refreshTimer = setInterval(() => loadDashboard(false), 15000);
+        showToast('🔄 បើក Auto Refresh រៀងរាល់ 15 វិនាទី');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
