@@ -617,18 +617,35 @@
 
       el('devList').innerHTML = list.map(d => {
         const isOnline = Date.now() - new Date(d.last_seen_at).getTime() < 900000; // 15 min
+        const matchedLic = d.license_key ? state.licenses.find(l => l.license_key === d.license_key) : null;
+        let devLicBadge = '';
+        if (matchedLic) {
+          const eMs = matchedLic.expires_at ? new Date(matchedLic.expires_at).getTime() : null;
+          const rMs = eMs !== null ? eMs - Date.now() : null;
+          if (!matchedLic.plan_days && !matchedLic.expires_at) {
+            devLicBadge = '<span class="badge b-warn">👑 ♾️ Lifetime</span>';
+          } else if (rMs !== null && rMs <= 0) {
+            devLicBadge = '<span class="badge b-bad">🔴 ផុតកំណត់</span>';
+          } else if (rMs !== null) {
+            const rd = Math.floor(rMs / 86400000);
+            const rh = Math.floor((rMs % 86400000) / 3600000);
+            const rm = Math.floor((rMs % 3600000) / 60000);
+            devLicBadge = `<span class="badge ${rd <= 3 ? 'b-warn' : 'b-ok'}">⏳ ${rd >= 1 ? `${rd}ថ្ងៃ ${rh}ម៉ោង` : `${rh}ម៉ោង ${rm}នាទី`}</span>`;
+          }
+        }
         return `
           <div class="item-card ${d.is_blocked ? 'blocked' : ''}">
             <div class="item-head">
               <div>
                 <div class="row" style="gap:6px;">
                   <b style="font-size:14px;">${esc(d.pc_name || 'Windows PC')}</b>
-                  <span class="badge b-info">v${esc(d.app_version || '1.0.2')}</span>
+                  <span class="badge b-info">v${esc(d.app_version || '1.0.3')}</span>
                   ${d.is_blocked
                     ? '<span class="badge b-bad">🔒 បានបិទម៉ាស៊ីន</span>'
                     : isOnline
                       ? '<span class="badge b-ok">🟢 Online</span>'
                       : '<span class="badge b-warn">⚪ Offline</span>'}
+                  ${devLicBadge}
                 </div>
                 <div class="mono" style="font-size:11px;color:var(--muted);margin-top:3px;">
                   ID: ${esc(d.device_id)} · Key: <span style="color:var(--gold-light)">${esc(d.license_key || 'មិនទាន់ដាក់ Key')}</span>
@@ -672,8 +689,20 @@
       }
 
       el('licList').innerHTML = list.map(l => {
-        const isExpired = l.expires_at && new Date(l.expires_at).getTime() < Date.now();
+        const expMs = l.expires_at ? new Date(l.expires_at).getTime() : null;
+        const remMs = expMs !== null ? expMs - Date.now() : null;
+        const isExpired = remMs !== null && remMs <= 0;
         const isRevoked = l.status === 'revoked';
+        const remDays = remMs && remMs > 0 ? Math.floor(remMs / 86400000) : 0;
+        const remHours = remMs && remMs > 0 ? Math.floor((remMs % 86400000) / 3600000) : 0;
+        const remMins = remMs && remMs > 0 ? Math.floor((remMs % 3600000) / 60000) : 0;
+        const remBadge = !l.plan_days && !l.expires_at
+          ? '<span class="badge b-warn">👑 ♾️ Lifetime</span>'
+          : !l.expires_at
+            ? `<span class="badge b-info">⏳ ${l.plan_days} ថ្ងៃ (មិនទាន់ប្រើ)</span>`
+            : isExpired
+              ? '<span class="badge b-bad">🔴 ផុតកំណត់ហើយ</span>'
+              : `<span class="badge ${remDays <= 3 ? 'b-warn' : 'b-ok'}">⏳ នៅសល់ ${remDays >= 1 ? `${remDays} ថ្ងៃ ${remHours} ម៉ោង` : `${remHours} ម៉ោង ${remMins} នាទី`}</span>`;
         return `
           <div class="item-card ${isRevoked ? 'blocked' : ''}">
             <div class="item-head">
@@ -685,7 +714,7 @@
                     : isExpired
                       ? '<span class="badge b-warn">ផុតកំណត់</span>'
                       : '<span class="badge b-ok">សកម្ម</span>'}
-                  ${l.plan_days ? `<span class="badge b-info">${l.plan_days} ថ្ងៃ</span>` : '<span class="badge b-warn">♾️ Lifetime</span>'}
+                  ${remBadge}
                 </div>
                 <div style="font-size:12px;margin-top:4px;">
                   👤 <b>${esc(l.customer_name || 'គ្មានឈ្មោះ')}</b>
@@ -890,6 +919,12 @@
     }
 
     init();
+    setInterval(() => {
+      if (currentPass) {
+        renderDevices();
+        renderLicenses();
+      }
+    }, 30000);
   </script>
 </body>
 </html>
