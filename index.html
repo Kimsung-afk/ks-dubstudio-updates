@@ -312,7 +312,7 @@
         </div>
       </div>
 
-      <!-- TAB 2: LICENSE KEYS -->
+      <!-- Create License Key -->
       <div id="tab-licenses" class="hidden">
         <div class="card card-gold">
           <div class="card-title">🔑 បង្កើត License Key ថ្មី (ចាក់សោ 1 Key = 1 PC)</div>
@@ -322,14 +322,19 @@
               <input id="custName" placeholder="ឧ. Sokha Media" />
             </div>
             <div>
-              <label>កញ្ចប់សុពលភាព</label>
-              <select id="planDays">
-                <option value="7">7 ថ្ងៃ (សាកល្បង Trial)</option>
-                <option value="30" selected>30 ថ្ងៃ (1 ខែ)</option>
-                <option value="90">90 ថ្ងៃ (3 ខែ)</option>
-                <option value="365">365 ថ្ងៃ (1 ឆ្នាំ)</option>
-                <option value="0">អចិន្ត្រៃយ៍ (Lifetime)</option>
-              </select>
+              <label>កញ្ចប់ថ្ងៃ (ឬវាយលេខថ្ងៃ)</label>
+              <div class="row" style="gap:6px;flex-wrap:nowrap;">
+                <select id="planDays" onchange="if(this.value!=='custom') el('customPlanDays').value='';" style="flex:1;">
+                  <option value="3">3 ថ្ងៃ</option>
+                  <option value="7">7 ថ្ងៃ (Trial)</option>
+                  <option value="15">15 ថ្ងៃ</option>
+                  <option value="30" selected>30 ថ្ងៃ (1 ខែ)</option>
+                  <option value="90">90 ថ្ងៃ (3 ខែ)</option>
+                  <option value="365">365 ថ្ងៃ (1 ឆ្នាំ)</option>
+                  <option value="0">♾️ Lifetime</option>
+                </select>
+                <input id="customPlanDays" type="number" inputmode="numeric" min="1" max="3650" placeholder="វាយថ្ងៃ" style="width:86px;" />
+              </div>
             </div>
             <div>
               <label>កំណត់ចំណាំ (Telegram / លេខទូរស័ព្ទ)</label>
@@ -425,6 +430,38 @@
   </div>
 
   <div id="toast"></div>
+
+  <!-- Mobile-Friendly Custom Days Extension Modal (No new License Key needed!) -->
+  <div id="extendModal" class="hidden" style="position:fixed;inset:0;z-index:95;background:rgba(5,2,15,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this) closeExtendModal()">
+    <div class="card card-gold" style="width:100%;max-width:420px;margin:0;background:#160b32;">
+      <div class="card-title" style="font-size:14px;">
+        <span>📅 បន្ថែមថ្ងៃប្រើប្រាស់ជូនភ្ញៀវ (ប្រើ Key ដដែល!)</span>
+        <button class="btn-dark btn-sm" onclick="closeExtendModal()">✕</button>
+      </div>
+      <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">
+        <div>👤 ភ្ញៀវ៖ <b id="extCustLabel" style="color:#fff;">-</b></div>
+        <div class="mono" style="font-size:11px;color:#fde68a;margin-top:2px;">🔑 Key៖ <span id="extKeyLabel">-</span></div>
+        <div style="font-size:10px;color:#94a3b8;margin-top:3px;">ភ្ញៀវមិនបាច់វាយ Key ថ្មីទេ — ចំនួនថ្ងៃថ្មីនឹងបូកបន្តលើ App ភ្ញៀវដោយស្វ័យប្រវត្តិ!</div>
+      </div>
+      <label>ជ្រើសរើសរហ័ស (ចុច ១ ដង)</label>
+      <div class="row" style="gap:6px;margin-bottom:10px;">
+        <button class="btn-dark btn-sm" onclick="setExtendDays(1)">+1 ថ្ងៃ</button>
+        <button class="btn-dark btn-sm" onclick="setExtendDays(3)">+3 ថ្ងៃ</button>
+        <button class="btn-dark btn-sm" onclick="setExtendDays(7)">+7 ថ្ងៃ</button>
+        <button class="btn-dark btn-sm" onclick="setExtendDays(15)">+15 ថ្ងៃ</button>
+        <button class="btn-dark btn-sm" onclick="setExtendDays(30)">+30 ថ្ងៃ</button>
+        <button class="btn-dark btn-sm" onclick="setExtendDays(60)">+60 ថ្ងៃ</button>
+        <button class="btn-dark btn-sm" onclick="setExtendDays(90)">+90 ថ្ងៃ</button>
+        <button class="btn-dark btn-sm" onclick="setExtendDays(365)">+365 ថ្ងៃ</button>
+      </div>
+      <label>ឬវាយចំនួនថ្ងៃដែលចង់បន្ថែមផ្ទាល់ (ថ្ងៃ)</label>
+      <input id="extDaysInput" type="number" inputmode="numeric" min="1" max="3650" value="30" style="font-size:16px;font-weight:800;text-align:center;color:#fde68a;margin-bottom:12px;" onkeydown="if(event.key==='Enter') confirmExtendDays()" />
+      <div class="row" style="justify-content:flex-end;gap:8px;">
+        <button class="btn-dark" onclick="closeExtendModal()">បោះបង់</button>
+        <button class="btn-green" id="extConfirmBtn" onclick="confirmExtendDays()">✅ បន្ថែមថ្ងៃជូនភ្ញៀវភ្លាម</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const el = (id) => document.getElementById(id);
@@ -656,6 +693,9 @@
                 </div>
               </div>
               <div class="row">
+                ${d.license_key
+                  ? `<button class="btn-sm btn-green" onclick="openExtendModal('${esc(d.license_key)}', '${esc(d.pc_name || d.device_id)}')">📅 +បន្ថែមថ្ងៃ</button>`
+                  : ''}
                 <button class="btn-sm ${d.is_blocked ? 'btn-green' : 'btn-red'}" onclick="toggleBlock('${esc(d.device_id)}', ${!d.is_blocked}, '${esc(d.pc_name || d.device_id)}')">
                   ${d.is_blocked ? '🔓 បើកម៉ាស៊ីន' : '🔒 បិទម៉ាស៊ីន'}
                 </button>
@@ -727,7 +767,7 @@
               </div>
               <div class="row" style="gap:6px;">
                 <button class="btn-dark btn-sm" onclick="copyText('${esc(l.license_key)}')">📋 Copy</button>
-                <button class="btn-green btn-sm" onclick="licAct('${esc(l.license_key)}','extend')">+30 ថ្ងៃ</button>
+                <button class="btn-green btn-sm" onclick="openExtendModal('${esc(l.license_key)}', '${esc(l.customer_name || l.license_key)}')">📅 +បន្ថែមថ្ងៃ</button>
                 <button class="btn-dark btn-sm" onclick="licAct('${esc(l.license_key)}','unbind')">🔄 Reset PC</button>
                 <button class="btn-sm ${isRevoked ? 'btn-cyan' : 'btn-red'}" onclick="licAct('${esc(l.license_key)}','${isRevoked ? 'restore' : 'revoke'}')">
                   ${isRevoked ? '🔓 បើកវិញ' : '🚫 បិទ Key'}
@@ -784,7 +824,10 @@
 
     async function createLicense() {
       const name = el('custName').value.trim();
-      const days = Number(el('planDays').value);
+      const customDaysRaw = Number(el('customPlanDays').value);
+      const days = Number.isFinite(customDaysRaw) && customDaysRaw >= 1
+        ? Math.round(customDaysRaw)
+        : Number(el('planDays').value);
       const note = el('licNote').value.trim();
       try {
         const res = await rpc('ks_admin_create_license', {
@@ -796,15 +839,63 @@
         if (res && res.success) {
           const key = res.license.license_key;
           navigator.clipboard.writeText(key).catch(() => {});
-          showToast('✅ បង្កើត & Copy Key: ' + key);
+          showToast('✅ បង្កើត & Copy Key: ' + key + (days > 0 ? ` (${days} ថ្ងៃ)` : ' (Lifetime)'));
           el('custName').value = '';
           el('licNote').value = '';
+          el('customPlanDays').value = '';
           loadDashboard();
         } else {
           showToast('❌ ' + (res?.error || 'បង្កើត Key បរាជ័យ'));
         }
       } catch (e) {
         showToast('❌ ' + e.message);
+      }
+    }
+
+    let pendingExtendKey = '';
+    function openExtendModal(key, custLabel) {
+      pendingExtendKey = key;
+      el('extKeyLabel').textContent = key;
+      el('extCustLabel').textContent = custLabel || key;
+      el('extDaysInput').value = '30';
+      el('extendModal').classList.remove('hidden');
+      setTimeout(() => { el('extDaysInput').focus(); el('extDaysInput').select(); }, 50);
+    }
+
+    function closeExtendModal() {
+      el('extendModal').classList.add('hidden');
+      pendingExtendKey = '';
+    }
+
+    function setExtendDays(d) {
+      el('extDaysInput').value = String(d);
+    }
+
+    async function confirmExtendDays() {
+      const days = Math.round(Number(el('extDaysInput').value));
+      if (!pendingExtendKey || !Number.isFinite(days) || days < 1 || days > 3650) {
+        showToast('⚠️ សូមវាយចំនួនថ្ងៃត្រឹមត្រូវ (1 ដល់ 3650 ថ្ងៃ)!');
+        return;
+      }
+      el('extConfirmBtn').disabled = true;
+      try {
+        const res = await rpc('ks_admin_update_license', {
+          p_admin_pass: currentPass,
+          p_license_key: pendingExtendKey,
+          p_action: 'extend',
+          p_extra_days: days
+        });
+        if (res && res.success) {
+          showToast(`✅ បានបន្ថែម +${days} ថ្ងៃ លើ Key ${pendingExtendKey} ជោគជ័យ!`);
+          closeExtendModal();
+          loadDashboard();
+        } else {
+          showToast('❌ ' + (res?.error || 'បរាជ័យ'));
+        }
+      } catch (e) {
+        showToast('❌ ' + e.message);
+      } finally {
+        el('extConfirmBtn').disabled = false;
       }
     }
 
